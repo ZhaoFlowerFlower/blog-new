@@ -6,7 +6,7 @@ import HeaderLink from './HeaderLink.astro';
 
 <header>
 	<nav aria-label="主导航">
-		<a class="site-title" href={BASE_PATH}>{SITE_TITLE}</a>
+		<a class="site-title" href={BASE_PATH}><span class="bow" aria-hidden="true">🎀</span>{SITE_TITLE}</a>
 		<div class="links">
 			<HeaderLink href="/">首页</HeaderLink>
 			<HeaderLink href="/blog">文章</HeaderLink>
@@ -18,8 +18,9 @@ import HeaderLink from './HeaderLink.astro';
 <style>
 	header {
 		padding: 0 1em;
-		background: white;
-		box-shadow: 0 2px 8px rgba(var(--black), 5%);
+		background: rgba(255, 250, 252, 0.95);
+		border-bottom: 1px solid #f5d6e3;
+		box-shadow: 0 2px 12px rgba(173, 91, 128, 8%);
 	}
 	nav {
 		max-width: 960px;
@@ -28,11 +29,16 @@ import HeaderLink from './HeaderLink.astro';
 		align-items: center;
 		justify-content: space-between;
 		gap: 1em;
+		min-height: 76px;
 	}
 	.site-title {
-		color: rgb(var(--black));
+		color: var(--accent-dark);
 		font-weight: 700;
 		text-decoration: none;
+		white-space: nowrap;
+	}
+	.bow {
+		margin-right: 0.45em;
 	}
 	.links {
 		display: flex;
@@ -40,6 +46,17 @@ import HeaderLink from './HeaderLink.astro';
 	}
 	.links :global(a) {
 		padding: 1em 0;
-		color: rgb(var(--black));
+		color: rgb(var(--gray-dark));
+	}
+	@media (max-width: 420px) {
+		nav {
+			gap: 0.5em;
+		}
+		.links {
+			gap: 0.65em;
+		}
+		.links :global(a) {
+			font-size: 0.9em;
+		}
 	}
 </style>

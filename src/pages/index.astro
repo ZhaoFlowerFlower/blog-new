@@ -20,11 +20,15 @@ const posts = (await getCollection('blog'))
 	<body>
 		<Header />
 		<main>
-			<h1>你好，欢迎来到我的博客。</h1>
-			<p>{SITE_DESCRIPTION}</p>
-			<h2>最近的文章</h2>
+			<section class="welcome">
+				<p class="eyebrow"><span aria-hidden="true">🐰 ✿</span> HELLO &amp; WELCOME</p>
+				<h1>你好，欢迎来到啵啵七七。</h1>
+				<p>{SITE_DESCRIPTION}</p>
+				<span class="welcome-decoration" aria-hidden="true">🎀</span>
+			</section>
+			<h2 class="section-title"><span aria-hidden="true">✿</span> 最近的文章</h2>
 			{posts.length === 0 ? <p>还没有文章，敬请期待。</p> : (
-				<ul>
+				<ul class="recent-posts">
 					{posts.map((post) => (
 						<li>
 							<a href={`${BASE_PATH}blog/${post.id}/`}>{post.data.title}</a>
@@ -33,8 +37,75 @@ const posts = (await getCollection('blog'))
 					))}
 				</ul>
 			)}
-			<p><a href={`${BASE_PATH}blog/`}>查看全部文章 →</a></p>
+			<p><a class="all-posts" href={`${BASE_PATH}blog/`}>查看全部文章 →</a></p>
 		</main>
 		<Footer />
 	</body>
 </html>
+
+<style>
+	.welcome {
+		position: relative;
+		overflow: hidden;
+		padding: 2.5rem;
+		margin-bottom: 3rem;
+		background: linear-gradient(135deg, #fff, #ffe8f2);
+		border: 1px solid #f7d8e6;
+		border-radius: 28px;
+		box-shadow: var(--box-shadow);
+	}
+	.welcome h1 {
+		position: relative;
+		font-size: clamp(2rem, 5vw, 3rem);
+	}
+	.welcome p {
+		position: relative;
+		margin-bottom: 0;
+	}
+	.welcome .eyebrow {
+		margin: 0 0 1rem;
+		color: var(--accent);
+		font-size: 0.7em;
+		font-weight: 700;
+		letter-spacing: 0.12em;
+	}
+	.welcome-decoration {
+		position: absolute;
+		right: 1rem;
+		bottom: -0.5rem;
+		font-size: 5rem;
+		opacity: 0.18;
+		transform: rotate(-15deg);
+	}
+	.section-title {
+		font-size: 1.6em;
+	}
+	.section-title span {
+		color: #d778a2;
+	}
+	.recent-posts {
+		margin: 1.5rem 0;
+		padding: 0;
+		list-style: none;
+	}
+	.recent-posts li {
+		padding: 0.9rem 1.2rem;
+		margin-bottom: 0.75rem;
+		background: rgba(255, 255, 255, 0.8);
+		border: 1px solid #f7d8e6;
+		border-radius: 14px;
+		color: rgb(var(--gray));
+	}
+	.recent-posts a {
+		font-weight: 700;
+	}
+	.all-posts {
+		font-weight: 700;
+	}
+	@media (max-width: 720px) {
+		.welcome {
+			padding: 1.5rem;
+			margin-bottom: 2rem;
+		}
+	}
+</style>

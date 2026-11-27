@@ -34,6 +34,14 @@ pubDate: 2026-11-27
 
 修改网站名称和简介：`src\consts.ts`；修改关于页面：`src\pages\about.astro`。
 
+## 自定义粉色主题
+
+全站配色在 `src\styles\global.css` 顶部的 CSS 变量中调整；首页欢迎区在
+`src\pages\index.astro`，导航和页脚装饰分别在 `src\components\Header.astro` 和
+`src\components\Footer.astro`。如需添加角色图片，请使用自己有权使用的素材。
+网站图标位于 `public\site-icon.png`、`public\favicon.ico` 和
+`public\apple-touch-icon.png`，替换时请保持相应格式和尺寸。
+
 ## 发布到 GitHub
 
 默认按独立仓库 `ZhaoFlowerFlower/blog-new` 配置，发布地址为

@@ -31,6 +31,11 @@ const posts = (await getCollection('blog')).sort(
 			}
 			ul li {
 				width: calc(50% - 1rem);
+				padding: 1rem;
+				background: rgba(255, 255, 255, 0.85);
+				border: 1px solid #f7d8e6;
+				border-radius: 18px;
+				box-shadow: var(--box-shadow);
 			}
 			ul li * {
 				text-decoration: none;
@@ -65,7 +70,7 @@ const posts = (await getCollection('blog')).sort(
 			}
 			ul li a:hover h4,
 			ul li a:hover .date {
-				color: rgb(var(--accent));
+				color: var(--accent);
 			}
 			ul a:hover img {
 				box-shadow: var(--box-shadow);

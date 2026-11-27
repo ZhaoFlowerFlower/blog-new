@@ -22,8 +22,9 @@ const { title, description, image = FallbackImage } = Astro.props;
 <!-- Global Metadata -->
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width,initial-scale=1" />
-<link rel="icon" type="image/svg+xml" href={`${BASE_PATH}favicon.svg`} />
-<link rel="icon" href={`${BASE_PATH}favicon.ico`} />
+<link rel="icon" type="image/png" sizes="192x192" href={`${BASE_PATH}site-icon.png`} />
+<link rel="icon" type="image/x-icon" href={`${BASE_PATH}favicon.ico`} />
+<link rel="apple-touch-icon" sizes="180x180" href={`${BASE_PATH}apple-touch-icon.png`} />
 <link rel="sitemap" href={`${BASE_PATH}sitemap-index.xml`} />
 <link
 	rel="alternate"
