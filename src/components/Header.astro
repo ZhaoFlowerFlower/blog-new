@@ -1,0 +1,45 @@
+---
+import { SITE_TITLE } from '../consts';
+import { BASE_PATH } from '../utils/paths';
+import HeaderLink from './HeaderLink.astro';
+---
+
+<header>
+	<nav aria-label="主导航">
+		<a class="site-title" href={BASE_PATH}>{SITE_TITLE}</a>
+		<div class="links">
+			<HeaderLink href="/">首页</HeaderLink>
+			<HeaderLink href="/blog">文章</HeaderLink>
+			<HeaderLink href="/about">关于</HeaderLink>
+		</div>
+	</nav>
+</header>
+
+<style>
+	header {
+		padding: 0 1em;
+		background: white;
+		box-shadow: 0 2px 8px rgba(var(--black), 5%);
+	}
+	nav {
+		max-width: 960px;
+		margin: auto;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1em;
+	}
+	.site-title {
+		color: rgb(var(--black));
+		font-weight: 700;
+		text-decoration: none;
+	}
+	.links {
+		display: flex;
+		gap: 1em;
+	}
+	.links :global(a) {
+		padding: 1em 0;
+		color: rgb(var(--black));
+	}
+</style>
