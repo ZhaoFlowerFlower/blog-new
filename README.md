@@ -34,6 +34,13 @@ pubDate: 2026-11-27
 
 修改网站名称和简介：`src\consts.ts`；修改关于页面：`src\pages\about.astro`。
 
+## 添加相册照片
+
+将有权使用的 JPG、JPEG、PNG、WebP 或 AVIF 照片放入 `src\assets\photos`，
+相册页面会自动显示，点击照片可查看原图。文件名（不含扩展名）作为照片标题，
+其中连字符和下划线会显示为空格；照片按文件名排序。添加、修改或删除照片后，
+提交并推送到 `main`，网站会重新构建发布。
+
 ## 自定义粉色主题
 
 全站配色在 `src\styles\global.css` 顶部的 CSS 变量中调整；首页欢迎区在
