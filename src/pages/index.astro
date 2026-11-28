@@ -20,12 +20,13 @@ const posts = (await getCollection('blog'))
 	<body>
 		<Header />
 		<main>
-			<section class="welcome">
+			<section class="welcome" id="welcome-card">
 				<p class="eyebrow"><span aria-hidden="true">🐰 ✿</span> HELLO &amp; WELCOME</p>
 				<h1>你好，欢迎来到</h1>
 				<h1>文文和七七的小世界。</h1>
 				<p>{SITE_DESCRIPTION}</p>
-				<span class="welcome-decoration" aria-hidden="true">🎀</span>
+				<button class="welcome-decoration" id="bow-trigger" type="button" aria-label="解开蝴蝶结">🎀</button>
+				<div class="envelope-flap" aria-hidden="true"></div>
 			</section>
 			<h2 class="section-title"><span aria-hidden="true">✿</span> 最近的文章</h2>
 			{posts.length === 0 ? <p>还没有文章，敬请期待。</p> : (
@@ -40,7 +41,119 @@ const posts = (await getCollection('blog'))
 			)}
 			<p><a class="all-posts" href={`${BASE_PATH}blog/`}>查看全部文章 →</a></p>
 		</main>
+
+		<div class="egg-overlay" id="egg-overlay" aria-hidden="true">
+			<div class="egg-letter" id="egg-letter" role="dialog" aria-label="一封给你的信">
+				<div class="egg-letter-inner">
+					<p class="egg-letter-greeting">亲爱的七七：</p>
+					<pre class="egg-letter-body" id="egg-letter-body"></pre>
+					<p class="egg-letter-sign">—— 文文</p>
+				</div>
+				<span class="egg-letter-tip">点任意处收起 · Esc 关闭</span>
+			</div>
+		</div>
+
 		<Footer />
+		<script>
+			const bow = document.getElementById('bow-trigger');
+			const welcome = document.getElementById('welcome-card');
+			const overlay = document.getElementById('egg-overlay');
+			const letter = document.getElementById('egg-letter');
+			const letterBody = document.getElementById('egg-letter-body');
+
+			const TOTAL = 7;
+			const LETTER_LINES = [
+				'其实我一直记得，',
+				'那天在评论区遇见你的样子。',
+				'',
+				'那顶假发，是我笨拙的开始。',
+				'从最初未曾入眼，',
+				'到陪我一步一步往前走。',
+				'',
+				'我不知道未来会怎样，',
+				'但那段有你陪伴、努力变好的日子，',
+				'我是真的开心，',
+				'也是真的感谢你。',
+			];
+
+			let count = 0;
+			let opened = false;
+			let typing = false;
+			let typeTimer = 0;
+
+			function resetEgg() {
+				count = 0;
+				opened = false;
+				typing = false;
+				window.clearTimeout(typeTimer);
+				if (bow) {
+					bow.style.removeProperty('--untie');
+					bow.classList.remove('is-opening', 'is-poking');
+				}
+				if (welcome) welcome.classList.remove('is-opened');
+				if (overlay) {
+					overlay.classList.remove('is-open');
+					overlay.setAttribute('aria-hidden', 'true');
+				}
+				if (letterBody) letterBody.textContent = '';
+			}
+
+			if (bow) {
+				bow.addEventListener('click', () => {
+					if (opened) return;
+					count += 1;
+					bow.style.setProperty('--untie', String(count / TOTAL));
+					bow.classList.remove('is-poking');
+					void bow.offsetWidth;
+					bow.classList.add('is-poking');
+					if (count >= TOTAL) {
+						opened = true;
+						openEgg();
+					}
+				});
+			}
+
+			function openEgg() {
+				if (!welcome || !overlay || !letter) return;
+				const rect = welcome.getBoundingClientRect();
+				letter.style.setProperty('--from-x', `${rect.left + rect.width / 2 - window.innerWidth / 2}px`);
+				letter.style.setProperty('--from-y', `${rect.top + rect.height / 2 - window.innerHeight / 2}px`);
+				if (bow) bow.classList.add('is-opening');
+				welcome.classList.add('is-opened');
+				overlay.classList.add('is-open');
+				overlay.setAttribute('aria-hidden', 'false');
+				startTyping();
+			}
+
+			function startTyping() {
+				if (!letterBody) return;
+				const text = LETTER_LINES.join('\n');
+				let i = 0;
+				letterBody.textContent = '';
+				typing = true;
+				const step = () => {
+					if (!typing) return;
+					letterBody.textContent = text.slice(0, ++i);
+					if (i < text.length) typeTimer = window.setTimeout(step, 62);
+				};
+				typeTimer = window.setTimeout(step, 900);
+			}
+
+			function closeEgg() {
+				typing = false;
+				window.clearTimeout(typeTimer);
+				if (overlay) {
+					overlay.classList.remove('is-open');
+					overlay.setAttribute('aria-hidden', 'true');
+				}
+				window.setTimeout(resetEgg, 500);
+			}
+
+			if (overlay) overlay.addEventListener('click', closeEgg);
+			document.addEventListener('keydown', (event) => {
+				if (event.key === 'Escape' && opened) closeEgg();
+			});
+		</script>
 	</body>
 </html>
 
@@ -72,11 +185,160 @@ const posts = (await getCollection('blog'))
 	}
 	.welcome-decoration {
 		position: absolute;
-		right: 1rem;
-		bottom: -0.5rem;
+		right: 1.2rem;
+		bottom: 0.8rem;
+		padding: 0;
+		border: 0;
+		background: none;
 		font-size: 5rem;
-		opacity: 0.18;
-		transform: rotate(-15deg);
+		line-height: 1;
+		cursor: pointer;
+		user-select: none;
+		-webkit-user-select: none;
+		transform-origin: 60% 60%;
+		opacity: calc(0.18 + var(--untie, 0) * 0.38);
+		transform: rotate(calc(-15deg + var(--untie, 0) * 18deg)) scale(calc(1 + var(--untie, 0) * 0.12));
+		transition: opacity 0.25s ease, transform 0.25s ease;
+	}
+	.welcome-decoration:hover {
+		opacity: calc(0.32 + var(--untie, 0) * 0.38);
+	}
+	.welcome-decoration:focus-visible {
+		outline: 2px dashed var(--accent);
+		outline-offset: 6px;
+		border-radius: 8px;
+	}
+	.welcome-decoration.is-poking {
+		animation: bowPoke 0.32s ease;
+	}
+	@keyframes bowPoke {
+		0% { transform: rotate(calc(-15deg + var(--untie, 0) * 18deg)) scale(calc(1 + var(--untie, 0) * 0.12)); }
+		40% { transform: rotate(calc(-32deg + var(--untie, 0) * 18deg)) scale(calc(1.26 + var(--untie, 0) * 0.12)); }
+		100% { transform: rotate(calc(-15deg + var(--untie, 0) * 18deg)) scale(calc(1 + var(--untie, 0) * 0.12)); }
+	}
+	.welcome-decoration.is-opening {
+		animation: bowUntie 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+	}
+	@keyframes bowUntie {
+		0% { opacity: 0.55; transform: rotate(0deg) scale(1.18); }
+		100% { opacity: 0; transform: translate(96px, -120px) rotate(150deg) scale(0.3); }
+	}
+	.envelope-flap {
+		position: absolute;
+		top: 0;
+		left: 0;
+		width: 100%;
+		height: 100%;
+		pointer-events: none;
+		opacity: 0;
+		background: linear-gradient(160deg, #ffe6f0 0%, #ffd1e3 100%);
+		clip-path: polygon(0 0, 100% 0, 50% 68%);
+		transform-origin: center top;
+		transition: opacity 0.3s ease;
+	}
+	.welcome.is-opened > :not(.envelope-flap):not(.welcome-decoration) {
+		opacity: 0;
+		transform: translateY(-14px);
+		transition: opacity 0.35s ease, transform 0.35s ease;
+	}
+	.welcome.is-opened .envelope-flap {
+		opacity: 1;
+		animation: flapOpen 0.8s 0.1s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+	}
+	@keyframes flapOpen {
+		0% { transform: perspective(600px) rotateX(0deg); }
+		100% { transform: perspective(600px) rotateX(-145deg); }
+	}
+	.egg-overlay {
+		position: fixed;
+		inset: 0;
+		z-index: 999;
+		display: grid;
+		place-items: center;
+		padding: 1.5rem;
+		background: rgba(72, 26, 48, 0.3);
+		backdrop-filter: blur(6px);
+		-webkit-backdrop-filter: blur(6px);
+		opacity: 0;
+		visibility: hidden;
+		transition: opacity 0.45s ease, visibility 0.45s;
+	}
+	.egg-overlay.is-open {
+		opacity: 1;
+		visibility: visible;
+	}
+	.egg-letter {
+		position: relative;
+		width: min(92vw, 470px);
+		max-height: 86vh;
+		overflow: auto;
+		scrollbar-width: none;
+		padding: 2.6rem 2.2rem 2.2rem;
+		background: #fffaf6;
+		border-radius: 8px;
+		box-shadow: 0 24px 70px rgba(90, 30, 60, 0.28);
+		font-family: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
+		opacity: 0;
+		transform: translate(var(--from-x, 0), var(--from-y, 0)) scale(0.55) rotate(-6deg);
+		transition: transform 0.85s cubic-bezier(0.2, 0.9, 0.25, 1.05), opacity 0.5s ease;
+	}
+	.egg-letter::-webkit-scrollbar {
+		display: none;
+	}
+	.egg-overlay.is-open .egg-letter {
+		opacity: 1;
+		transform: translate(0, 0) scale(1) rotate(0deg);
+	}
+	.egg-letter::before {
+		content: '';
+		position: absolute;
+		inset: 10px;
+		border: 1px solid #f3d9e5;
+		border-radius: 4px;
+		pointer-events: none;
+	}
+	.egg-letter-inner {
+		position: relative;
+	}
+	.egg-letter-greeting {
+		margin: 0 0 1.1rem;
+		color: var(--accent);
+		font-weight: 700;
+	}
+	.egg-letter-body {
+		margin: 0;
+		min-height: 12rem;
+		color: #4a2535;
+		font-family: inherit;
+		font-size: 1rem;
+		line-height: 2;
+		white-space: pre-wrap;
+	}
+	.egg-letter-body::after {
+		content: '';
+		display: inline-block;
+		width: 2px;
+		height: 1em;
+		margin-left: 2px;
+		background: var(--accent);
+		vertical-align: -2px;
+		animation: caretBlink 1s steps(1) infinite;
+	}
+	@keyframes caretBlink {
+		50% { opacity: 0; }
+	}
+	.egg-letter-sign {
+		margin: 1.6rem 0 0;
+		color: #a05b7c;
+		font-weight: 700;
+		text-align: right;
+	}
+	.egg-letter-tip {
+		display: block;
+		margin-top: 1.4rem;
+		font-size: 0.8rem;
+		text-align: center;
+		color: #b9859f;
 	}
 	.section-title {
 		font-size: 1.6em;
@@ -107,6 +369,9 @@ const posts = (await getCollection('blog'))
 		.welcome {
 			padding: 1.5rem;
 			margin-bottom: 2rem;
+		}
+		.egg-letter {
+			padding: 2.2rem 1.5rem 1.6rem;
 		}
 	}
 </style>

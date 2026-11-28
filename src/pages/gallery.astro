@@ -1,24 +1,33 @@
 ---
 import { Image } from 'astro:assets';
-import type { ImageMetadata } from 'astro';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { SITE_TITLE } from '../consts';
+import { photos } from '../data/photos';
 import { BASE_PATH } from '../utils/paths';
 
-const photos = Object.entries(
-	import.meta.glob<{ default: ImageMetadata }>('../assets/photos/*.{jpg,jpeg,png,webp,avif}', {
-		eager: true,
-	}),
-)
-	.sort(([first], [second]) => first.localeCompare(second))
-	.map(([path, { default: image }]) => ({
-		image,
+const items = photos
+	.map((photo) => ({
+		...photo,
 		// Vite's development asset URLs omit Astro's configured base path.
-		originalUrl: import.meta.env.DEV ? `${BASE_PATH}${image.src.replace(/^\//, '')}` : image.src,
-		title: path.split('/').pop()!.replace(/\.[^.]+$/, '').replace(/[-_]/g, ' '),
-	}));
+		originalUrl: import.meta.env.DEV
+			? `${BASE_PATH}${photo.image.src.replace(/^\//, '')}`
+			: photo.image.src,
+	}))
+	.sort((first, second) => second.date.localeCompare(first.date));
+
+const groups = items.reduce<Record<string, typeof items>>((acc, item) => {
+	(acc[item.date] ||= []).push(item);
+	return acc;
+}, {});
+
+const timeline = Object.entries(groups).map(([date, dayPhotos]) => ({ date, dayPhotos }));
+
+function formatDate(date: string) {
+	const [year, month, day] = date.split('-');
+	return `${year}年${Number(month)}月${Number(day)}日`;
+}
 ---
 
 <!doctype html>
@@ -35,19 +44,30 @@ const photos = Object.entries(
 					<h1 id="gallery-title">我们的相册</h1>
 					<p>把生活里的美好瞬间，慢慢收藏起来。</p>
 				</div>
-				{photos.length === 0 ? (
+				{timeline.length === 0 ? (
 					<p class="empty">相册还是空的，期待与你分享第一张照片。 <span aria-hidden="true">✿</span></p>
 				) : (
-					<ul class="photos">
-						{photos.map(({ image, originalUrl, title }) => (
-							<li>
-								<a href={originalUrl} aria-label={`查看原图：${title}`}>
-									<Image src={image} alt={title} width={600} loading="lazy" />
-									<span>{title}</span>
-								</a>
-							</li>
+					<div class="timeline">
+						{timeline.map(({ date, dayPhotos }) => (
+							<section class="timeline-group">
+								<div class="timeline-rail" aria-hidden="true"></div>
+								<div class="timeline-content">
+									<h2 class="timeline-date">{formatDate(date)}</h2>
+									<ul class="photos">
+										{dayPhotos.map(({ image, originalUrl, title, description }) => (
+											<li>
+												<a href={originalUrl} aria-label={`查看原图：${title}`}>
+													<Image src={image} alt={title} width={600} loading="lazy" />
+													<span class="photo-title">{title}</span>
+													{description && <span class="photo-desc">{description}</span>}
+												</a>
+											</li>
+										))}
+									</ul>
+								</div>
+							</section>
 						))}
-					</ul>
+					</div>
 				)}
 			</section>
 		</main>
@@ -85,6 +105,52 @@ const photos = Object.entries(
 		border-radius: 20px;
 		box-shadow: var(--box-shadow);
 	}
+	.timeline-group {
+		display: grid;
+		grid-template-columns: 1.25rem 1fr;
+		gap: 0.75rem;
+		margin-bottom: 2.5rem;
+	}
+	.timeline-group:last-child {
+		margin-bottom: 0;
+	}
+	.timeline-rail {
+		position: relative;
+		display: flex;
+		justify-content: center;
+	}
+	.timeline-rail::before {
+		content: '';
+		position: absolute;
+		top: 0.65rem;
+		bottom: -2.5rem;
+		width: 2px;
+		background: linear-gradient(180deg, #f3b9d1, #fde4ef);
+		border-radius: 2px;
+	}
+	.timeline-group:last-child .timeline-rail::before {
+		bottom: 0;
+	}
+	.timeline-rail::after {
+		content: '';
+		position: absolute;
+		top: 0.3rem;
+		box-sizing: border-box;
+		width: 16px;
+		height: 16px;
+		border: 3px solid #fffaf6;
+		border-radius: 50%;
+		background: #d778a2;
+		box-shadow: 0 0 0 2px #f3b9d1;
+	}
+	.timeline-content {
+		min-width: 0;
+	}
+	.timeline-date {
+		margin: 0 0 1rem;
+		color: var(--accent);
+		font-size: 1.3rem;
+	}
 	.photos {
 		display: grid;
 		grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
@@ -112,13 +178,26 @@ const photos = Object.entries(
 		object-fit: cover;
 		border-radius: 0;
 	}
-	.photos span {
+	.photo-title {
 		display: block;
-		padding: 0.75rem 1rem;
+		padding: 0.75rem 1rem 0.25rem;
 		text-align: center;
 		overflow-wrap: anywhere;
 	}
+	.photo-desc {
+		display: block;
+		padding: 0 1rem 0.75rem;
+		font-size: 0.85em;
+		color: rgb(var(--gray));
+		text-align: center;
+	}
 	.photos a:hover {
 		color: var(--accent);
+	}
+	@media (max-width: 720px) {
+		.timeline-group {
+			grid-template-columns: 1rem 1fr;
+			gap: 0.5rem;
+		}
 	}
 </style>
