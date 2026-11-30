@@ -16,13 +16,14 @@ const items = Object.entries(
 	.map(([path, { default: image }]) => {
 		const fileName = path.split('/').pop()!.replace(/\.[^.]+$/, '');
 		const meta = photoMeta[fileName] ?? {};
-		// 文件名前缀日期：2026-12-01-描述.jpg
+		// 文件名格式：2026-12-01-标题@说明.jpg
 		const nameMatch = fileName.match(/^(\d{4}-\d{2}-\d{2})[-_\s]*(.*)$/);
+		const [nameTitle, nameDescription] = (nameMatch?.[2] ?? fileName).split('@');
 		return {
 			image,
 			date: meta.date || nameMatch?.[1] || '0000-00-00',
-			title: meta.title || nameMatch?.[2] || fileName,
-			description: meta.description,
+			title: meta.title || nameTitle?.trim() || fileName,
+			description: meta.description || nameDescription?.trim(),
 			// Vite's development asset URLs omit Astro's configured base path.
 			originalUrl: import.meta.env.DEV
 				? `${BASE_PATH}${image.src.replace(/^\//, '')}`
