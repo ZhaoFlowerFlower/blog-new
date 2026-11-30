@@ -1,31 +1,22 @@
-import type { ImageMetadata } from 'astro';
-import gift from '../assets/photos/第一件礼物.jpg';
-import gongqing from '../assets/photos/共青那一角.jpg';
-
-export interface Photo {
-	image: ImageMetadata;
-	/** 拍摄日期，格式 YYYY-MM-DD */
-	date: string;
-	title: string;
+/**
+ * 相册照片信息配置（可选）。
+ * 键为图片文件名（不含扩展名），相册会自动扫描 src/assets/photos/ 下的所有图片。
+ *
+ * 新增照片有两种方式：
+ * 1. 命名为 `2026-12-01-描述.jpg` 放进目录，日期和标题自动识别，无需改这里；
+ * 2. 用普通文件名，在这里加一行配置日期与说明即可。
+ */
+export interface PhotoMeta {
+	/** 拍摄日期，格式 YYYY-MM-DD；不填则尝试从文件名前缀解析 */
+	date?: string;
+	/** 卡片标题；不填则用文件名 */
+	title?: string;
+	/** 一句话说明 */
 	description?: string;
 }
 
-/**
- * 相册照片配置。
- * 新增照片：把图片放进 src/assets/photos/，在这里 import 并加一项即可。
- * date 请填写实际拍摄日期（最小到日），列表会按日期倒序展示。
- */
-export const photos: Photo[] = [
-	{
-		image: gift,
-		date: '2026-09-25',
-		title: '第一件礼物',
-		description: '第一件礼物',
-	},
-	{
-		image: gongqing,
-		date: '2026-10-30',
-		title: '共青那一角',
-		description: '坐着摇椅慢慢摇',
-	},
-];
+export const photoMeta: Record<string, PhotoMeta> = {
+	'第一件礼物': { date: '2026-09-25', description: '长耳兔' },
+	'共青那一角': { date: '2026-10-30', description: '坐着摇椅慢慢摇' },
+	'2026年文文生日礼物': { date: '2026-11-30', description: '七七赠' },
+};
